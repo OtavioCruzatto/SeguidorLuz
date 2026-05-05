@@ -1,5 +1,5 @@
 from machine import Pin, ADC, PWM
-from time import sleep
+import utime
 
 ADC_MIN_VALUE = 0
 ADC_MAX_VALUE = 65535
@@ -8,7 +8,8 @@ SERVO_MOTOR_PWM_PIN = 16
 LDR_LEFT_ADC0_PIN = 26
 LDR_RIGHT_ADC1_PIN = 27
 
-LDR_RIGHT_MINUS_LEFT_OFFSET = 2200
+LDR_RIGHT_MINUS_LEFT_OFFSET = -15900
+LDR_RIGHT_MINUS_LEFT_OFFSET = -18300
 
 ldr_left = ADC(Pin(LDR_LEFT_ADC0_PIN))
 ldr_right = ADC(Pin(LDR_RIGHT_ADC1_PIN))
@@ -34,16 +35,17 @@ def media(tamanho):
 
 try:
     while True:
-        media(20)
+        media(25)
         diferenca_ldr = valor_ldr_right - valor_ldr_left
 
         pv = diferenca_ldr - LDR_RIGHT_MINUS_LEFT_OFFSET
         sp = 0
         erro = sp - pv
-        kp = 0.25
+        kp = 0.005
         mv = kp * erro
 
-        if ( (pv > 1500) or (pv < -1500)):
+        if ( (pv > 5000) or (pv < -5000) ):
+            #pass
             duty_cicle += mv
 
         if (duty_cicle < 1966):
@@ -51,8 +53,13 @@ try:
         elif (duty_cicle > 7864):
             duty_cicle = 7864
         
+        #print(f"diferenca_ldr: {diferenca_ldr}")
+        #print(f"pv: {pv}")
+        #print(f"duty_cicle: {duty_cicle}")
+        #print()
+
         servo.duty_u16(int(duty_cicle))
-        sleep(0.05)
+        utime.sleep_ms(3)
 
 except KeyboardInterrupt:
     pass
