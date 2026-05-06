@@ -9,7 +9,7 @@ LDR_LEFT_ADC0_PIN = 26
 LDR_RIGHT_ADC1_PIN = 27
 
 LDR_RIGHT_MINUS_LEFT_OFFSET = -15900
-LDR_RIGHT_MINUS_LEFT_OFFSET = -18300
+LDR_RIGHT_MINUS_LEFT_OFFSET = -14500
 
 ldr_left = ADC(Pin(LDR_LEFT_ADC0_PIN))
 ldr_right = ADC(Pin(LDR_RIGHT_ADC1_PIN))
@@ -35,26 +35,42 @@ def media(tamanho):
 
 try:
     while True:
-        media(25)
+        media(20)
+        sp = 0
         diferenca_ldr = valor_ldr_right - valor_ldr_left
 
         pv = diferenca_ldr - LDR_RIGHT_MINUS_LEFT_OFFSET
-        sp = 0
-        erro = sp - pv
-        kp = 0.005
-        mv = kp * erro
 
-        if ( (pv > 5000) or (pv < -5000) ):
-            #pass
+        """
+        if ( pv > 20000 ):
+            pv = 20000
+        elif ( pv < -20000 ):
+            pv = -20000
+            """
+
+        if ( pv > 0 ):
+            kp = 0.015
+        else:
+            kp = 0.005
+
+        if ( ( pv > -500 ) and ( pv < 500 ) ):
+            pv = 0;
+        elif ( ( pv > 500 ) or ( pv < -500 ) ):
+            erro = sp - pv
+            mv = kp * erro
             duty_cicle += mv
+            
 
         if (duty_cicle < 1966):
             duty_cicle = 1966
         elif (duty_cicle > 7864):
             duty_cicle = 7864
         
+
+        #print(f"valor_ldr_right: {valor_ldr_right}")
+        #print(f"valor_ldr_left: {valor_ldr_left}")
         #print(f"diferenca_ldr: {diferenca_ldr}")
-        #print(f"pv: {pv}")
+        print(f"pv: {pv}")
         #print(f"duty_cicle: {duty_cicle}")
         #print()
 
