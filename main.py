@@ -1,5 +1,6 @@
 from machine import Pin, ADC, PWM
 import utime
+import math
 
 ADC_MIN_VALUE = 0
 ADC_MAX_VALUE = 65535
@@ -10,6 +11,7 @@ LDR_RIGHT_ADC1_PIN = 27
 
 LDR_RIGHT_MINUS_LEFT_OFFSET = -15900
 LDR_RIGHT_MINUS_LEFT_OFFSET = -14500
+LDR_RIGHT_MINUS_LEFT_OFFSET = 300
 
 ldr_left = ADC(Pin(LDR_LEFT_ADC0_PIN))
 ldr_right = ADC(Pin(LDR_RIGHT_ADC1_PIN))
@@ -35,30 +37,45 @@ def media(tamanho):
 
 try:
     while True:
-        media(20)
+        media(30)
         sp = 0
-        diferenca_ldr = valor_ldr_right - valor_ldr_left
+        kp = 0.35
 
-        pv = diferenca_ldr - LDR_RIGHT_MINUS_LEFT_OFFSET
+        valor_ldr = valor_ldr_right                             #Lê o valor do LDR (0..4095)
+        tensao = (valor_ldr/65535.0)*3.3                        #Calc. tensão
+        res = tensao*10000.0/(3.3-tensao)                       #Calc. resist.
+        lum_ldr_right = 10**(6.49-1.24*math.log10(res))         #Calc. lumnos.
+
+        valor_ldr = valor_ldr_left                             #Lê o valor do LDR (0..4095)
+        tensao = (valor_ldr/65535.0)*3.3                        #Calc. tensão
+        res = tensao*10000.0/(3.3-tensao)                       #Calc. resist.
+        lum_ldr_left = 10**(6.49-1.24*math.log10(res))         #Calc. lumnos.
+
+
+        diferenca_lum_ldr = lum_ldr_right - lum_ldr_left
+
+        pv = diferenca_lum_ldr - LDR_RIGHT_MINUS_LEFT_OFFSET
 
         """
         if ( pv > 20000 ):
             pv = 20000
         elif ( pv < -20000 ):
             pv = -20000
-            """
-
+        
         if ( pv > 0 ):
             kp = 0.015
         else:
             kp = 0.005
+        
 
-        if ( ( pv > -500 ) and ( pv < 500 ) ):
-            pv = 0;
-        elif ( ( pv > 500 ) or ( pv < -500 ) ):
+        if ( ( pv > -200 ) and ( pv < 200 ) ):
+            pv = 0
+        """
+
+        if ( ( pv > 50 ) or ( pv < -50 ) ):
             erro = sp - pv
             mv = kp * erro
-            duty_cicle += mv
+            duty_cicle -= mv
             
 
         if (duty_cicle < 1966):
@@ -69,7 +86,7 @@ try:
 
         #print(f"valor_ldr_right: {valor_ldr_right}")
         #print(f"valor_ldr_left: {valor_ldr_left}")
-        #print(f"diferenca_ldr: {diferenca_ldr}")
+        print(f"diferenca_lum_ldr: {diferenca_lum_ldr}")
         print(f"pv: {pv}")
         #print(f"duty_cicle: {duty_cicle}")
         #print()
