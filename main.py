@@ -1,4 +1,3 @@
-from machine import Pin
 from ldr import LDR
 from servo import Servo
 from controller import Controller
