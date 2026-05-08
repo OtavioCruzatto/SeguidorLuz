@@ -9,9 +9,7 @@ SERVO_MOTOR_PWM_PIN = 16
 LDR_LEFT_ADC0_PIN = 26
 LDR_RIGHT_ADC1_PIN = 27
 
-LDR_RIGHT_MINUS_LEFT_OFFSET = -15900
-LDR_RIGHT_MINUS_LEFT_OFFSET = -14500
-LDR_RIGHT_MINUS_LEFT_OFFSET = 300
+LDR_RIGHT_MINUS_LEFT_OFFSET = -140
 
 ldr_left = ADC(Pin(LDR_LEFT_ADC0_PIN))
 ldr_right = ADC(Pin(LDR_RIGHT_ADC1_PIN))
@@ -51,48 +49,28 @@ try:
         res = tensao*10000.0/(3.3-tensao)                       #Calc. resist.
         lum_ldr_left = 10**(6.49-1.24*math.log10(res))         #Calc. lumnos.
 
-
         diferenca_lum_ldr = lum_ldr_right - lum_ldr_left
-
         pv = diferenca_lum_ldr - LDR_RIGHT_MINUS_LEFT_OFFSET
 
-        """
-        if ( pv > 20000 ):
-            pv = 20000
-        elif ( pv < -20000 ):
-            pv = -20000
-        
-        if ( pv > 0 ):
-            kp = 0.015
-        else:
-            kp = 0.005
-        
-
-        if ( ( pv > -200 ) and ( pv < 200 ) ):
-            pv = 0
-        """
-
-        if ( ( pv > 50 ) or ( pv < -50 ) ):
+        if ( ( pv > 25 ) or ( pv < -25 ) ):
             erro = sp - pv
             mv = kp * erro
             duty_cicle -= mv
-            
 
         if (duty_cicle < 1966):
             duty_cicle = 1966
         elif (duty_cicle > 7864):
             duty_cicle = 7864
         
-
         #print(f"valor_ldr_right: {valor_ldr_right}")
         #print(f"valor_ldr_left: {valor_ldr_left}")
-        print(f"diferenca_lum_ldr: {diferenca_lum_ldr}")
-        print(f"pv: {pv}")
+        #3print(f"diferenca_lum_ldr: {diferenca_lum_ldr}")
+        #print(f"pv: {pv}")
         #print(f"duty_cicle: {duty_cicle}")
         #print()
 
         servo.duty_u16(int(duty_cicle))
-        utime.sleep_ms(3)
+        utime.sleep_ms(1)
 
 except KeyboardInterrupt:
     pass
